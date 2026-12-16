@@ -20,6 +20,21 @@ EOT
       read   = optional(string)
     }))
   }))
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.nat_gateway_public_ip_prefix_associations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.nat_gateway_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.nat_gateway_public_ip_prefix_associations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.public_ip_prefix_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
 }
 
